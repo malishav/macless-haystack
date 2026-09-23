@@ -128,6 +128,7 @@ class AccessoryRegistry extends ChangeNotifier {
 
           // Update last battery status
           accessory.lastBatteryStatus = lastReport.batteryStatus;
+          accessory.lastStatusByte = lastReport.statusByte;
           accessory.hasChangedFlag = true;
         }
       }
@@ -255,6 +256,7 @@ class AccessoryRegistry extends ChangeNotifier {
 
         //Update alway battery status
         accessory.lastBatteryStatus = lastReport.batteryStatus;
+        accessory.lastStatusByte = lastReport.statusByte;
 
         accessory.hasChangedFlag = true;
 

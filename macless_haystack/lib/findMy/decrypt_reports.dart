@@ -107,7 +107,8 @@ class DecryptReports {
         accuracy,
         report.timestamp,
         report.confidence,
-        batteryStatus);
+        batteryStatus,
+        status);
   }
 
   /// Decrypts the given cipher text with the key data using an AES-GCM block cipher.

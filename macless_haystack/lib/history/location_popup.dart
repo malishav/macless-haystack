@@ -12,6 +12,7 @@ class LocationPopup extends Marker {
   /// The time stamp the location was recorded.
   final DateTime time;
   final DateTime end;
+  final int? statusByte;
   final BuildContext ctx;
 
   /// Displays a small popup window with the coordinates at [location] and
@@ -21,10 +22,11 @@ class LocationPopup extends Marker {
       required this.location,
       required this.time,
       required this.end,
+      this.statusByte,
       required this.ctx})
       : super(
           width: 250,
-          height: 150,
+          height: statusByte != null ? 185 : 150,
           point: location,
           child: Padding(
             padding: const EdgeInsets.only(bottom: 80),
@@ -47,6 +49,12 @@ class LocationPopup extends Marker {
                       'Lat: ${location.round(decimals: 2).latitude}, '
                       'Lng: ${location.round(decimals: 2).longitude}',
                     ))),
+                    if (statusByte != null)
+                      Expanded(
+                          child: Center(
+                              child: Text(
+                        'Status: 0x${statusByte.toRadixString(16).padLeft(2, '0').toUpperCase()}',
+                      ))),
                   ],
                 ),
               ),

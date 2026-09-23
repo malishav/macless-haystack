@@ -67,6 +67,11 @@ class AccessoryListItemState extends State<AccessoryListItem> {
             ? '\n${DateFormat.yMMMd(Platform.localeName).format(widget.accessory.datePublished!)} ${DateFormat.jm(Platform.localeName).format(widget.accessory.datePublished!)}'
             : '';
 
+        // Raw status byte from the last received location report
+        String statusByteString = widget.accessory.lastStatusByte != null
+            ? ' · status 0x${widget.accessory.lastStatusByte!.toRadixString(16).padLeft(2, '0').toUpperCase()}'
+            : '';
+
         return AnimatedContainer(
             duration: const Duration(milliseconds: 300), // Sanfter Übergang
             color: _tileColor,
@@ -90,7 +95,7 @@ class AccessoryListItemState extends State<AccessoryListItem> {
               ),
               subtitle: SingleChildScrollView(
                 scrollDirection: Axis.vertical,
-                child: Text(locationString + dateString),
+                child: Text(locationString + statusByteString + dateString),
               ),
               trailing: widget.distance,
               dense: true,

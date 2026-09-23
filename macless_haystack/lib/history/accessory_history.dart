@@ -189,6 +189,7 @@ class _AccessoryHistoryState extends State<AccessoryHistory> {
                             location: popupEntry!.location,
                             time: popupEntry!.start,
                             end: popupEntry!.end,
+                            statusByte: popupEntry!.statusByte,
                             ctx: context),
                     ],
                   ),

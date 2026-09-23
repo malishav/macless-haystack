@@ -25,6 +25,10 @@ class FindMyLocationReport {
   DateTime? timestamp;
   int? confidence;
   AccessoryBatteryStatus? batteryStatus;
+
+  /// The raw, unprocessed status byte from the decrypted report
+  /// (null if not decrypted yet). [batteryStatus] is derived from this.
+  int? statusByte;
   dynamic result;
 
   String? base64privateKey;
@@ -33,7 +37,8 @@ class FindMyLocationReport {
   String? hash;
 
   FindMyLocationReport(this.latitude, this.longitude, this.accuracy,
-       this.timestamp, this.confidence, this.batteryStatus);
+      this.timestamp, this.confidence, this.batteryStatus,
+      [this.statusByte]);
 
   FindMyLocationReport.withHash(
       this.latitude, this.longitude, this.timestamp, this.hash) {
@@ -72,6 +77,7 @@ class FindMyLocationReport {
         result = null;
         base64privateKey = null;
         batteryStatus = decryptedReport.batteryStatus;
+        statusByte = decryptedReport.statusByte;
       }
     }
   }

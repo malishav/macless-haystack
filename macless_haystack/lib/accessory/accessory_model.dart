@@ -16,7 +16,11 @@ class Pair<T1, T2> {
   final DateTime start;
   DateTime end;
 
-  Pair(this.location, this.start, this.end);
+  /// The raw status byte of the report this history point was created from
+  /// (null if not available, e.g. for entries recorded before this field existed).
+  int? statusByte;
+
+  Pair(this.location, this.start, this.end, [this.statusByte]);
 
   Map<String, dynamic> toJson() {
     return {
@@ -24,6 +28,7 @@ class Pair<T1, T2> {
       'lon': location.longitude,
       'start': start.toIso8601String(),
       'end': end.toIso8601String(),
+      ...statusByte != null ? {'statusByte': statusByte} : {},
     };
   }
 
@@ -32,6 +37,7 @@ class Pair<T1, T2> {
       LatLng(json['lat'], json['lon']),
       DateTime.parse(json['start'] as String),
       DateTime.parse(json['end'] as String),
+      json['statusByte'],
     );
   }
 }
@@ -75,6 +81,10 @@ class Accessory {
   /// (null if battery data not found)
   AccessoryBatteryStatus? lastBatteryStatus;
 
+  /// The raw status byte of the last received location report
+  /// (null if not available).
+  int? lastStatusByte;
+
   /// A list of known locations over time.
   List<Pair<dynamic, dynamic>> locationHistory = [];
   Map<String, dynamic> hashesWithTS = {};
@@ -99,6 +109,7 @@ class Accessory {
       required this.additionalKeys,
       required this.hashesWithTS,
       required this.lastBatteryStatus,
+      this.lastStatusByte,
       required this.locationHistory})
       : _icon = icon,
         _lastLocation = lastLocation,
@@ -126,7 +137,8 @@ class Accessory {
         hashesWithTS: hashesWithTS,
         additionalKeys: additionalKeys,
         locationHistory: locationHistory,
-        lastBatteryStatus: lastBatteryStatus);
+        lastBatteryStatus: lastBatteryStatus,
+        lastStatusByte: lastStatusByte);
   }
 
   /// Updates the properties of this accessor with the new values of the [newAccessory].
@@ -197,6 +209,7 @@ class Accessory {
         lastBatteryStatus = json['lastBatteryStatus'] != null
             ? AccessoryBatteryStatus.values.byName(json['lastBatteryStatus'])
             : null,
+        lastStatusByte = json['lastStatusByte'],
         hashesWithTS = json['hashesWithTS'] != null
             ? jsonDecode(json['hashesWithTS']) as Map<String, dynamic>
             : <String, dynamic>{},
@@ -228,7 +241,8 @@ class Accessory {
         'additionalKeys': additionalKeys,
         ...lastBatteryStatus != null
             ? {'lastBatteryStatus': lastBatteryStatus!.name}
-            : {}
+            : {},
+        ...lastStatusByte != null ? {'lastStatusByte': lastStatusByte} : {}
       };
 
   /// Returns the Base64 encoded hash of the advertisement key
@@ -308,6 +322,7 @@ class Accessory {
         if (reportDate.isAfter(closest.end)) {
           logger.d('Changing closest end date to $reportDate');
           closest.end = reportDate;
+          closest.statusByte = report.statusByte;
         } else {
           logger.d('Date not changed, because is before current date.');
         }
@@ -318,7 +333,8 @@ class Accessory {
         Pair<LatLng, DateTime> pair = Pair(
             LatLng(report.latitude!, report.longitude!),
             reportDate,
-            reportDate);
+            reportDate,
+            report.statusByte);
         //add the new one
         locationHistory.add(pair);
         if (reportDate.isAfter(closest.start) &&
@@ -329,7 +345,8 @@ class Accessory {
           locationHistory.add(Pair(
               LatLng(closest.location.latitude, closest.location.longitude),
               closest.end,
-              closest.end));
+              closest.end,
+              closest.statusByte));
           //change the existing closest entry end date to the former start date
           closest.end = closest.start;
         }
@@ -341,7 +358,10 @@ class Accessory {
       logger.d('Closest not found. Adding to list.');
       //no report before
       Pair<LatLng, DateTime> pair = Pair(
-          LatLng(report.latitude!, report.longitude!), reportDate, reportDate);
+          LatLng(report.latitude!, report.longitude!),
+          reportDate,
+          reportDate,
+          report.statusByte);
       locationHistory.add(pair);
     }
   }
