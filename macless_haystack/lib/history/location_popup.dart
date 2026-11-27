@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:intl/intl.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:macless_haystack/findMy/temperature.dart';
 
 class LocationPopup extends Marker {
   /// The location to display.
@@ -53,7 +54,8 @@ class LocationPopup extends Marker {
                       Expanded(
                           child: Center(
                               child: Text(
-                        'Status: 0x${statusByte.toRadixString(16).padLeft(2, '0').toUpperCase()}',
+                        'Temp: ${StatusTemperature.format(statusByte)} '
+                        '(${StatusTemperature.hex(statusByte)})',
                       ))),
                   ],
                 ),

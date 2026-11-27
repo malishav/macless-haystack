@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:macless_haystack/accessory/accessory_icon.dart';
 import 'package:macless_haystack/accessory/accessory_model.dart';
+import 'package:macless_haystack/findMy/temperature.dart';
 import 'package:intl/intl.dart';
 
 import 'accessory_battery.dart';
@@ -67,10 +68,11 @@ class AccessoryListItemState extends State<AccessoryListItem> {
             ? '\n${DateFormat.yMMMd(Platform.localeName).format(widget.accessory.datePublished!)} ${DateFormat.jm(Platform.localeName).format(widget.accessory.datePublished!)}'
             : '';
 
-        // Raw status byte from the last received location report
-        String statusByteString = widget.accessory.lastStatusByte != null
-            ? ' · status 0x${widget.accessory.lastStatusByte!.toRadixString(16).padLeft(2, '0').toUpperCase()}'
-            : '';
+        // Temperature decoded from the status byte of the last received report
+        String? temperature =
+            StatusTemperature.format(widget.accessory.lastStatusByte);
+        String statusByteString =
+            temperature != null ? ' · $temperature' : '';
 
         return AnimatedContainer(
             duration: const Duration(milliseconds: 300), // Sanfter Übergang
